@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Checkout · On the FridgeDoor</title>
+<link rel="stylesheet" href="site.css?v=15babaf65b">
+<link rel="icon" href="icon-192.png?v=d05837e90c">
+<!-- Paddle.js, only on this page: the app itself talks to no outside host except our server -->
+<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+</head>
+<body>
+<header class="top"><a class="brand" href="https://onthefridgedoor.com/"><img src="icon-192.png?v=d05837e90c" alt="">On the FridgeDoor</a><a class="btn ghost" href="https://app.onthefridgedoor.com/">Open the app</a></header>
+<main class="wrap">
+<div class="card pay" id="payWait"><h1>Opening the checkout…</h1><p class="muted">If nothing opens in a few seconds, check your connection and try again from the app.</p></div>
+<div class="card pay" id="payDone" hidden><h1>Thank you!</h1><p>Your household’s new plan shows in the app in a moment, on every grown-up’s phone and every device.</p><p><a class="btn" href="https://app.onthefridgedoor.com/?plan=done">Back to the app</a></p><p class="muted">Paddle emails you a receipt. To change or cancel later: the app’s Settings › Your plan › Manage or cancel.</p></div>
+<div class="card pay" id="payClosed" hidden><h1>No payment taken</h1><p>The checkout was closed before paying, so nothing has been charged.</p><p><button type="button" class="btn" id="payAgain">Open the checkout again</button> <a class="btn ghost" href="https://app.onthefridgedoor.com/">Back to the app</a></p></div>
+<div class="card pay" id="payNone" hidden><h1>Start from the app</h1><p>Plus and Pro belong to your household, so they’re bought from the app: Settings › Your plan, signed in under Sync &amp; sharing.</p><p><a class="btn" href="https://app.onthefridgedoor.com/">Open the app</a> <a class="btn ghost" href="plans.html">See the plans</a></p></div>
+<div class="card pay" id="payOff" hidden><h1>Not open yet</h1><p>Buying on the website opens soon. Everything is included while we test.</p></div>
+<p class="muted">Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders: it takes the payment, handles VAT and sends your receipt. We never see your card details. <a href="terms.html#plans">Terms</a> · <a href="privacy.html#plans">Privacy</a></p>
+</main>
+<footer><span>© 2026 On the FridgeDoor</span><a href="plans.html">Plans</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:hello@onthefridgedoor.com">hello@onthefridgedoor.com</a></footer>
+<script>
+(function(){
+  var ENV = 'sandbox', TOKEN = 'test_8e6d557407a4d99058a20adbb2f';
+  var q = new URLSearchParams(location.search), txn = q.get('_ptxn'), paid = false;
+  function show(id){ ['payWait', 'payDone', 'payClosed', 'payNone', 'payOff'].forEach(function(x){ document.getElementById(x).hidden = x !== id; }); }
+  if(q.get('done')){ show('payDone'); return; }
+  if(!txn){ show('payNone'); return; }
+  if(!/^(test|live)_/.test(TOKEN) || !window.Paddle){ show('payOff'); return; }
+  if(ENV === 'sandbox') Paddle.Environment.set('sandbox');
+  var dark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  // with ?_ptxn= in the address, Paddle.js opens the checkout for that transaction by itself
+  Paddle.Initialize({ token:TOKEN,
+    checkout:{ settings:{ displayMode:'overlay', theme:dark ? 'dark' : 'light', locale:'en', successUrl:location.origin + location.pathname + '?done=1' } },
+    eventCallback:function(e){
+      if(!e) return;
+      if(e.name === 'checkout.completed') paid = true;
+      if(e.name === 'checkout.closed') show(paid ? 'payDone' : 'payClosed');
+    } });
+  document.getElementById('payAgain').onclick = function(){ show('payWait'); Paddle.Checkout.open({ transactionId:txn }); };
+})();
+</script>
+</body>
+</html>
