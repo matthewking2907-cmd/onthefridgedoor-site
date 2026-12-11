@@ -54,3 +54,11 @@ footer{ max-width:1040px; margin:0 auto; padding:24px 20px 40px; color:var(--mut
 .pay h1{ margin-top:0; }
 .pay .btn{ margin:4px 8px 4px 0; border:0; font:inherit; font-weight:700; cursor:pointer; }
 .pay .btn.ghost{ border:2px solid var(--accent); }
+/* "use the tablet you already have" */
+.tablet{ max-width:1040px; margin:0 auto; padding:0 20px 24px; }
+.tablet .card{ border-left:4px solid var(--accent); }
+.play{ display:inline-block; margin:6px 0 0 -10px; }
+.play img{ display:block; width:190px; height:auto; }
+.closing .play{ margin:10px auto 0; }
+.cta.center{ justify-content:center; }
+.legal{ max-width:1040px; margin:-28px auto 0; padding:0 20px 32px; color:var(--muted); font-size:0.75rem; }
